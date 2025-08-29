@@ -8,6 +8,7 @@ export const weatherApi = createApi({
   endpoints: (builder) => ({
     getWeather: builder.query<weatherReasponse, string>({
       query: (city) => `weather?city=${city}`,
+      keepUnusedDataFor: 600,
     }),
   }),
 });

@@ -1,15 +1,6 @@
 import Image from "next/image";
 
-interface WeatherProps {
-  data: {
-    city: string;
-    temperature: number;
-    weather: string;
-    humidity: number;
-    windSpeed: number;
-    icon: string;
-  };
-}
+import { WeatherProps } from "@/types/interfaces";
 
 export const Weather = ({ data }: WeatherProps) => {
   const iconUrl = `https://openweathermap.org/img/wn/${data.icon}@2x.png`;

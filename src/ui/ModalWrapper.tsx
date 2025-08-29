@@ -1,11 +1,6 @@
 import React from "react";
 
-interface ModalWrapperProps {
-  children: React.ReactNode;
-  onClose?: () => void;
-  className?: string;
-  childClassName?: string;
-}
+import { ModalWrapperProps } from "@/types/interfaces";
 
 const ModalWrapper = ({ children, onClose, className, childClassName }: ModalWrapperProps) => {
   return (

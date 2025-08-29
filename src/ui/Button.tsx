@@ -1,14 +1,9 @@
-interface ButtonProps {
-  title: string;
-  className?: string;
-  onClick?: () => void;
-  type?: "button" | "submit" | "reset";
-}
+import { ButtonProps } from "@/types/interfaces";
 
-export const Button = ({ title, className, onClick, type }: ButtonProps) => {
+export const Button = ({ title, className, onClick, type, disabled }: ButtonProps) => {
   return (
     <div>
-      <button className={className} onClick={onClick} type={type}>
+      <button className={className} onClick={onClick} type={type} disabled={disabled}>
         {title}
       </button>
     </div>

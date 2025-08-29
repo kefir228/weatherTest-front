@@ -1,6 +1,5 @@
 "use client";
 import { Form, Formik } from "formik";
-import { useState } from "react";
 
 import { Weather } from "@/components/Weather";
 import { WeatherSchema } from "@/constants/validationShema";
@@ -8,10 +7,12 @@ import { useLazyGetWeatherQuery } from "@/redux/feature/weatherApi";
 import { Button } from "@/ui/Button";
 import Input from "@/ui/Input";
 import ModalWrapper from "@/ui/ModalWrapper";
+import { ServerErrorMessage } from "@/ui/ServerErrorMessage";
 import { Title } from "@/ui/Title";
 
 export default function Modal() {
-  const [getWeather, { data, isLoading, error: fetchError }] = useLazyGetWeatherQuery();
+  const [getWeather, { data, isLoading, isFetching, error: fetchError }] = useLazyGetWeatherQuery();
+  const loading = isLoading || isFetching;
 
   return (
     <ModalWrapper
@@ -26,34 +27,54 @@ export default function Modal() {
       <Formik
         initialValues={{ city: "" }}
         validationSchema={WeatherSchema}
-        onSubmit={(values) => {
-          getWeather(values.city);
+        onSubmit={async (values, { setSubmitting }) => {
+          try {
+            await getWeather(values.city).unwrap();
+          } finally {
+            setSubmitting(false);
+          }
         }}
       >
-        {({ values, errors, touched, handleChange, handleBlur }) => (
-          <Form className="flex flex-col items-center gap-20">
-            <Input
-              title="City"
-              placeholder="Input city"
-              type="text"
-              name="city"
-              className="bg-[#12130F] placeholder:text-[#F2EDE7] text-[#F2EDE7] pl-5 pr-3 py-2 rounded-[15px] outline-none w-[300px]"
-              value={values.city}
-              onChange={handleChange}
-              onBlur={handleBlur}
-              error={touched.city && errors.city ? errors.city : undefined}
-            />
-
-            <Button
-              title="Get the weather"
-              className="cursor-pointer bg-[#12130F] text-[#F2EDE7] p-2 rounded"
-              type="submit"
-            />
-          </Form>
+        {({ values, errors, touched, handleChange, handleBlur, isSubmitting }) => (
+          <>
+            <Form className="flex flex-col items-center gap-20">
+              <Input
+                title="City"
+                placeholder="Input city"
+                type="text"
+                name="city"
+                className="bg-[#12130F] placeholder:text-[#F2EDE7] text-[#F2EDE7] pl-5 pr-3 py-2 rounded-[15px] outline-none w-[300px]"
+                value={values.city}
+                onChange={handleChange}
+                onBlur={handleBlur}
+                error={touched.city && errors.city ? errors.city : undefined}
+                disabled={loading || isSubmitting}
+              />
+              {fetchError ? (
+                <ServerErrorMessage
+                  fetchError={fetchError && "status" in fetchError ? fetchError : undefined}
+                  onRetry={() => getWeather(values.city)}
+                />
+              ) : (
+                <Button
+                  title={loading ? "Loading..." : "Get the weather"}
+                  className={`cursor-pointer bg-[#12130F] text-[#F2EDE7] p-2 rounded ${loading || isSubmitting ? "opacity-50 cursor-not-allowed" : ""}`}
+                  type="submit"
+                  disabled={loading || isSubmitting}
+                />
+              )}
+            </Form>
+          </>
         )}
       </Formik>
 
-      {data && <Weather data={data} />}
+      {loading && (
+        <div className="flex justify-center items-center mt-8">
+          <div className="w-10 h-10 border-4 border-[#12130F] border-t-transparent rounded-full animate-spin"></div>
+        </div>
+      )}
+
+      {data && !loading && <Weather data={data} />}
     </ModalWrapper>
   );
 }
